@@ -1,7 +1,9 @@
 import {launch} from './browser.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
+const inputs=process.argv.slice(2);
+if(inputs.length!==2)throw new Error('Запуск: node artwork.mjs banner.png animals.png');
 const b=await launch(), p=await b.newPage();
-for(let [n,path] of process.argv.slice(2,4).entries()){
+for(let [n,path] of inputs.entries()){
  const results=await p.evaluate(async ({url,n})=>{
  let img=new Image();img.src=url;await img.decode();
  return Array.from({length:n?6:1},(_,i)=>{
@@ -12,7 +14,7 @@ for(let [n,path] of process.argv.slice(2,4).entries()){
  });
  },{url:'data:image/png;base64,'+readFileSync(path).toString('base64'),n});
  for(let [i,[url,a]] of results.entries()){
- const file=(process.argv[4]==='meadow'?'docs/art/meadow/':'docs/art/')+(n?['rebus','logic','riddle','trick','math','pattern'][i]:'forest')+'.webp';
+ const file='docs/art/'+(n?['rebus','logic','riddle','trick','math','pattern'][i]:'forest')+'.webp';
  writeFileSync(file,Buffer.from(url.split(',')[1],'base64')); console.log(file,a)
  }
 }

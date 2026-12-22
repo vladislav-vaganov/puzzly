@@ -5,34 +5,57 @@ mkdirSync('test-results',{recursive:true});
 const b=await launch(), p=await b.newPage(),errors=[];
 p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
 p.setDefaultTimeout(15000);
-const url=process.argv[2]||new URL('./docs/index.html',import.meta.url).href;
+const home=new URL(process.argv[2]||'./docs/index.html',import.meta.url);
+home.searchParams.delete('theme');
+home.hash='';
+const url=home.href;
+function legacyUrl(theme){
+ const link=new URL(url);
+ link.searchParams.set('theme',theme);
+ return link.href
+}
+async function checkForest(stars){
+ await p.waitForSelector('.topics');
+ assert.equal(await p.innerText('main h1'),'Лес головоломок');
+ assert.equal(await p.innerText('.brand'),'Лисёнок');
+ assert.equal(await p.getAttribute('.brand img','src'),'fox.svg');
+ assert.equal(await p.locator('#theme, .meadow, img[src*="meadow/"]').count(),0);
+ assert.equal(await p.textContent('#points'),stars+' / 100')
+}
 try{
 await p.goto(url);
-await p.waitForSelector('.topics');
-await p.evaluate(()=>localStorage.setItem('lisyonok:v1',JSON.stringify({done:['rebus1','logic1'],sound:false,last:{mode:'logic',id:'logic3'}})));
-await p.goto(url+'?theme=meadow');
-await p.waitForSelector('.meadow .topics');
-assert.equal(await p.textContent('#points'),'2 / 100');
+await checkForest(0);
+await p.evaluate(()=>{
+ localStorage.setItem('lisyonok:theme','meadow');
+ localStorage.setItem('lisyonok:v1',JSON.stringify({done:['rebus1','logic1'],sound:false,last:{mode:'logic',id:'logic3'}}))
+});
+await p.reload();
+await checkForest(2);
+await p.goto(legacyUrl('meadow'));
+await checkForest(2);
 assert.equal(await p.getAttribute('#sound','title'),'Включить звук');
 await p.click('[data-act=start]');
 await p.waitForSelector('.question');
 assert(p.url().endsWith('#play/logic/logic3'));
 await p.getByText('Третья монета',{exact:true}).click();
-await p.waitForSelector('.cheer');
+await p.waitForSelector('.success');
 assert.equal(await p.textContent('#points'),'3 / 100');
-await p.click('#theme');
-await p.waitForSelector('html:not(.meadow) .topics');
+await p.goto(legacyUrl('forest'));
+await checkForest(3);
 await p.reload();
+await checkForest(3);
 await p.click('[data-act=start]');
 await p.waitForSelector('.question');
 assert(p.url().endsWith('#play/logic/logic2'));
-await p.click('#theme');
-await p.waitForSelector('.meadow .topics');
-assert.equal(await p.textContent('#points'),'3 / 100');
-await p.evaluate(()=>{localStorage.removeItem('lisyonok:v1')});
+await p.click('.brand');
+await checkForest(3);
+await p.evaluate(()=>{
+ localStorage.removeItem('lisyonok:v1');
+ localStorage.removeItem('lisyonok:theme')
+});
 await p.goto('about:blank');
-const response=await p.goto(url+'?theme=meadow');console.log(p.url().split('?')[0],response?.status());
-await p.waitForSelector('.topics');
+const response=await p.goto(url);console.log(p.url().split('?')[0],response?.status());
+await checkForest(0);
 await p.evaluate(()=>document.fonts.ready);
 for(let width of [1280,1024,768,620,390,320]){
  await p.setViewportSize({width,height:820});

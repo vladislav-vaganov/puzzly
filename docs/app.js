@@ -52,11 +52,11 @@ function meter(c){
  const total=byCat(c).length,n=count(c);
  return `<span class="meter"><span><i style="width:${n/total*100}%"></i></span>${n} из ${total}</span>`
 }
-const animal=c=>`<img src="art/${meadow?'meadow/':''}${c}.webp" alt="">`;
+const animal=c=>`<img src="art/${c}.webp" alt="">`;
 function home(){
  main.innerHTML=`<section class="hero">
- <h1>${meadow?'Поляна друзей':'Лес головоломок'}</h1>
- <p>${meadow?'100 головоломок для детей 7–9 лет':'100 заданий для детей 7–9 лет'}</p>
+ <h1>Лес головоломок</h1>
+ <p>100 заданий для детей 7–9 лет</p>
  <div class="actions"><button data-act="start" class="primary">${icon('play')}${done.size===100?'Играть ещё':last||done.size?'Продолжить':'Начать игру'}</button>
  <button class="secondary" data-act="random" aria-label="Случайная задача" title="Случайная задача">${icon('shuffle')}Случайная</button></div></section>
  <div class="heading"><h2>Выбери тему</h2><a href="#all">Все задания ${icon('arrow',20)}</a></div>
@@ -118,7 +118,7 @@ function game(c,t){
  ${t.visual?`<div class="visual"><span>${t.visual}</span></div>`:''}
  <div class="answers">${shuffle([0,1,2,3]).map((v,n)=>`<button data-answer="${v}"><i>${'АБВГ'[n]}</i><span>${t.answers[v]}</span></button>`).join('')}</div>
  <div id="status" role="status"></div>
- <div id="hint" hidden>${meadow?`<strong>${friends[t.cat][0]} подсказывает</strong>`:''}${t.hint}</div>
+ <div id="hint" hidden>${t.hint}</div>
  <div class="gameactions"><button data-act="hint" aria-expanded="false" aria-controls="hint">${icon('bulb')}Подсказка</button>
  <button data-act="skip">Пропустить ${icon('arrow',18)}</button></div>
  </div></div>${source(t)}</section>`
@@ -151,10 +151,6 @@ function answer(btn){
   document.querySelectorAll('.answers button').forEach(el=>el.disabled=true);
   tone([523,659,784,1047]);s.className='success';
   s.innerHTML=`<strong>${icon('star',25)} ${fresh&&done.size===100?'Все 100 звёзд собраны!':fresh?'Верно! +1 звезда':'Всё верно!'}</strong>${lesson.why}`;
-  if(meadow){
-   const [name,cheer]=friends[lesson.cat];
-   s.insertAdjacentHTML('beforeend',`<div class="cheer">${animal(lesson.cat)}<span><b>${name}</b> · ${cheer}</span></div>`)
-  }
   $('#hint').hidden=true;
   const finish=pool.every(t=>done.has(t.id));
   $('.gameactions').innerHTML=`<button data-act="home">К темам</button><button data-act="next" class="primary">${finish?'Итоги':'Дальше'} ${icon('arrow')}</button>`;
@@ -180,7 +176,7 @@ function popup(kind){
  help:['Как играть?',`<p>Выбери тему или нажми «Начать игру», чтобы чередовать задания.</p><p>Нажми на один из четырёх ответов. Можно пробовать сколько угодно раз, заглядывать в подсказки и пропускать задачи.</p><p>За каждую решённую головоломку ты получишь одну звезду. ${remember}</p>`],
  progress:['Мои звёзды',`<div class="bigstar">${icon('star',40)} ${done.size} из 100</div>${keys.map(c=>`<a href="#play/${c}/${first(c)}" class="score ${c}">${topics[c]}${meter(c)}</a>`).join('')}<small>${remember}</small>`],
  finish:['Отличная работа!',`<p>${done.size===100?'Все 100 головоломок решены. Можешь повторить любимые!':'Все задания по этой теме решены! Выбери новую тему на главной странице.'}</p><div class="bigstar">${icon('star',40)} ${done.size} из 100</div>`],
- info:['Для взрослых',`<p>Можно решать задачи вместе с ребёнком. Предложите ему сначала объяснить ход мысли и только потом выбрать ответ.</p><p>«Разминка» знакомит с приёмом, «Посложнее» требует нескольких шагов, а «Вызов» можно разобрать вместе. Уровни условные.</p><p>Мы отбирали задачи по ясности условия, разнообразию способов решения и возможности объяснить ответ ребёнку. В карточках есть ссылки на пособия и примеры.</p><p>Имя и регистрация не нужны. ${remember}</p><a class="external" href="#sources">Открыть источники</a>`]
+ info:['Для взрослых',`<p>В «Лесу головоломок» можно решать задачи вместе с ребёнком. Предложите ему сначала объяснить ход мысли и только потом выбрать ответ.</p><p>«Разминка» знакомит с приёмом, «Посложнее» требует нескольких шагов, а «Вызов» можно разобрать вместе. Уровни условные.</p><p>Мы отбирали задачи по ясности условия, разнообразию способов решения и возможности объяснить ответ ребёнку. В карточках есть ссылки на пособия и примеры.</p><p>Имя и регистрация не нужны. ${remember}</p><a class="external" href="#sources">Открыть источники</a>`]
  };
  const [name,body]=pages[kind];
  modal.innerHTML=`<button data-act="close" class="close" aria-label="Закрыть">${icon('close')}</button><h2 id="modal-heading">${name}</h2>${body}<button class="primary" data-act="${kind==='finish'?'home':'close'}">${kind==='finish'?'К темам':'Понятно'}</button>`;

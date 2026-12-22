@@ -1,0 +1,12 @@
+{
+  "name": "puzzly",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "playwright": "^1.66.1"
+  }
+}
